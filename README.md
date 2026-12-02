@@ -40,3 +40,10 @@ npm run build
 You can preview the production build with `npm run preview`.
 
 > To deploy your app, you may need to install an [adapter](https://svelte.dev/docs/kit/adapters) for your target environment.
+
+## Operación y documentación
+
+- [Runbook](docs/runbook.md): instalar, desplegar, revisar, respaldar, restaurar y gestionar accesos.
+- [Plan de incorporación](docs/onboarding.md): día 1, semana 1 y mes 1.
+- [Simulacro y bitácora de huecos](docs/simulacro-y-huecos.md): cada atasco se corrige en el documento.
+- [Backend](docs/backend.md) · [Frontend](docs/frontend.md)
