@@ -63,6 +63,11 @@ Estado: **Abierto** = falta decisión/dato del equipo · **Corregido en doc** = 
 | G-11 | §3.1, §8.4 | No está documentado si `main` tiene protección de rama. Un push directo despliega a producción. | Revisión como lector nuevo | Marcado ❓ en §8.4. **Falta** verificar Settings → Branches. | **Abierto** |
 | G-12 | §6 | No hay evidencia de respaldos automáticos de MySQL ni versionado de S3. | Revisión como lector nuevo | Procedimiento propuesto §6; marcado ❓. **Falta** confirmar y programar (cron/servicio gestionado). | **Abierto** |
 | G-13 | §2.4 | `anuncios.sql` falla en base nueva (`ALTER ... ADD COLUMN tipo` duplicada) y `alter_fechas_area.sql` es migración histórica; los scripts no indican orden ni cuándo usarlos. | Lectura de `backend/sql/` | Orden y advertencias en §2.4. **Falta** renombrar/numerar los scripts. | Corregido en doc |
+| G-14 | Runbook §3.1, §6.1 | El runbook decía que el CI "regenera" los `.env`, pero el workflow usa `>>` (añade): el archivo crece en cada deploy y las variables eliminadas del workflow permanecen. Gana la última aparición (✅ verificado) y el entorno del proceso gana sobre el archivo. | Revisión por lector nuevo (IA #2) | Texto corregido en §3.1/§4.4/§6.1. **Falta** decidir si el workflow debe usar `>` para regenerar. | Corregido en doc / abierto en workflow |
+| G-15 | §4 | `/health` devuelve `ok` fijo sin consultar bases; el `grep` de nombres cortaba variables con dígitos (`AWS_S3_…`). | Lector nuevo (IA #2) | Comandos y criterios corregidos. **Falta** hacer que `/health` verifique las 3 bases. | Corregido en doc / abierto en código |
+| G-16 | §2.4, §8.6 | No había cómo crear el primer admin ni qué es la contraseña (la cédula). | Lector nuevo (IA #2) | `INSERT` de ejemplo y reglas de login añadidos. | Corregido en doc |
+| G-17 | §6, §7 | Respaldo no automatizable (`-p` interactivo, sin `pipefail`, sin cron, sin comando de restore exacto). | Lector nuevo (IA #2) | Scripts y comandos exactos añadidos. Siguen ❓ destino y responsable. | Corregido en doc |
+| G-18 | §8 | Faltaba: invitaciones pendientes, equipos, 2FA, requisito de ser owner, riesgo de que `write` exponga Secrets sin protección de rama, y registro de accesos en un repo público. | Lector nuevo (IA #2) | Añadido en §8. | Corregido en doc |
 
 ## 5. Revisión "como lector nuevo" – ambigüedades que quedaban en el borrador (lista de la IA)
 
@@ -80,3 +85,14 @@ Revisión aplicada al primer borrador del runbook. Cada punto se corrigió en el
 | Faltaba aclarar que el front se "hornea" al compilar | Nota destacada en §0 |
 
 **Pendiente de cerrar por el equipo:** G-01, G-02, G-03, G-04, G-09, G-11, G-12 (necesitan datos o acceso al servidor/GitHub que esta revisión no tiene). Hasta entonces el simulacro humano **fallará** en esos puntos, y eso es lo esperado: es justo lo que la bitácora debe capturar.
+
+### Segunda revisión como lector nuevo (agente independiente, sin contexto previo)
+
+Un agente que no vio la redacción original simuló el runbook y devolvió ~90 observaciones. **Se verificaron contra el repo antes de aplicarlas**: la mayoría eran válidas (G-14…G-18 y las correcciones de §1–§8), pero **dos eran incorrectas y no se aplicaron**:
+
+| Afirmación del agente | Verificación | Resultado |
+|---|---|---|
+| Con líneas duplicadas en `.env` "gana la primera" | Prueba con `godotenv` v1.5.1 | **Falsa**: gana la última; el entorno del proceso gana sobre el archivo |
+| `curl localhost:3047` daría 403 por `allowedHosts` | `vite preview` real | **Falsa**: da 200; solo un `Host` ajeno da 403 |
+
+Lección: el lector nuevo encuentra huecos, pero **sus hallazgos también se comprueban**; no se aplican de palabra.
